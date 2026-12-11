@@ -86,8 +86,8 @@ npm run package:win
 推送 `main` 会运行 CI。更新 package.json 与 package-lock.json、修改 `docs/RELEASE_NOTES.md` 后，推送与版本一致的标签，例如：
 
 ```powershell
-git tag v0.3.1
-git push origin main v0.3.1
+git tag v0.3.2
+git push origin main v0.3.2
 ```
 
 GitHub Actions 会检查代码、构建 Windows 安装包、测试打包程序，并将 EXE 与 SHA256 校验文件发布到 Releases。仅使用仓库临时 `GITHUB_TOKEN`，无需在源码中填写个人 token。首次发布前需启用仓库 Actions。
