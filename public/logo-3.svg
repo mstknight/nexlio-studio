@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <linearGradient id="grad-ai" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+  
+  <rect width="100" height="100" rx="20" fill="#0B0E14" />
+  
+  <!-- Abstract Sparkle N -->
+  <path d="M 30 75 L 30 25 M 70 75 L 70 25 M 30 25 L 70 75" fill="none" stroke="url(#grad-ai)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+  
+  <!-- AI Sparks -->
+  <path d="M 50 10 Q 50 20 60 20 Q 50 20 50 30 Q 50 20 40 20 Q 50 20 50 10" fill="#38bdf8" />
+  <path d="M 85 40 Q 85 45 90 45 Q 85 45 85 50 Q 85 45 80 45 Q 85 45 85 40" fill="#f59e0b" />
+</svg>

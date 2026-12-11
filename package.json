@@ -1,0 +1,102 @@
+{
+  "name": "agent-gui",
+  "private": true,
+  "version": "0.3.0",
+  "description": "Nexlio Studio — local ACP agent workspace",
+  "author": "Nexlio",
+  "type": "module",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "start": "electron .",
+    "lint": "oxlint src electron",
+    "preview": "vite preview",
+    "test": "node --test tests/store.test.mjs tests/workspace.test.mjs tests/setup.test.mjs",
+    "test:desktop": "npm run build && node --test tests/desktop.test.mjs tests/onboarding.test.mjs",
+    "test:cli": "node tests/cli-smoke.mjs",
+    "format": "prettier --write src electron tests vite.config.ts",
+    "runtime:prepare": "node scripts/prepare-runtime.mjs",
+    "package": "npm run runtime:prepare && npm run build && electron-builder --dir",
+    "package:win": "npm run runtime:prepare && npm run build && electron-builder --win nsis portable"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "diff": "^9.0.0",
+    "dompurify": "^3.5.1",
+    "highlight.js": "^11.12.0",
+    "lucide-react": "^1.80.0",
+    "marked": "^18.3.0",
+    "node-pty": "^1.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "build": {
+    "appId": "studio.nexlio.desktop",
+    "productName": "Nexlio Studio",
+    "npmRebuild": false,
+    "compression": "normal",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/main.js",
+      "dist-electron/preload.cjs",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/node-pty/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "runtime/node_modules",
+        "to": "gemini/node_modules",
+        "filter": [
+          "**/*",
+          "!**/*.pdb"
+        ]
+      },
+      {
+        "from": "THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Nexlio-Studio-${version}-${arch}-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Nexlio-Studio-${version}-${arch}-Portable.${ext}"
+    },
+    "artifactName": "Nexlio-Studio-${version}-${arch}.${ext}"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "oxlint": "^1.90.0",
+    "prettier": "^3.10.2",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.6",
+    "vite-plugin-electron": "^1.2.0"
+  }
+}

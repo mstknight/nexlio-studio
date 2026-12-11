@@ -1,0 +1,53 @@
+name: Windows release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Validate tag matches package version
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ("${{ github.ref_type }}" -eq "tag" -and "${{ github.ref_name }}" -ne "v$version") { throw 'Tag does not match package version' }
+      - run: npm run lint
+      - run: npm test
+      - run: npm run package:win
+      - name: Test the packaged desktop app
+        shell: pwsh
+        run: |
+          $env:NEXLIO_PACKAGED = '1'
+          node --test tests/desktop.test.mjs tests/onboarding.test.mjs
+      - name: Prepare release assets
+        shell: pwsh
+        run: |
+          Get-ChildItem release -Filter *.exe | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content release/SHA256SUMS.txt
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release view $tag --repo "${{ github.repository }}" *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --verify-tag --repo "${{ github.repository }}" --title "Nexlio Studio $tag" --notes-file docs/RELEASE_NOTES.md
+            if ($LASTEXITCODE -ne 0) { throw 'Release creation failed' }
+          }
+          $assets = @(Get-ChildItem release -Filter *.exe | Select-Object -ExpandProperty FullName)
+          $assets += (Resolve-Path release/SHA256SUMS.txt).Path
+          gh release upload $tag @assets --clobber --repo "${{ github.repository }}"
+          if ($LASTEXITCODE -ne 0) { throw 'Release upload failed' }

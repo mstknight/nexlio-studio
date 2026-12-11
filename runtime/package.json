@@ -1,0 +1,7 @@
+{
+  "name": "nexlio-gemini-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinned official Gemini CLI distributed with Nexlio",
+  "dependencies": {"@google/gemini-cli": "0.71.1"}
+}
