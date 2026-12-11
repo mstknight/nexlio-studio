@@ -110,6 +110,7 @@ export async function writeText(
   return readText(root, target);
 }
 export async function searchFiles(root: string, query: string, limit = 100) {
+  root = await fs.realpath(root);
   const found: FileEntry[] = [];
   let visited = 0;
   async function walk(dir: string) {
@@ -156,6 +157,7 @@ export async function gitState(root: string): Promise<GitState> {
 }
 export async function gitDiff(root: string, file: string) {
   const target = await scoped(root, file);
+  root = await fs.realpath(root);
   const relative = path.relative(root, target).split(path.sep).join("/");
   let original = "",
     modified = "";
@@ -189,6 +191,7 @@ export class Checkpoints {
     return path.join(this.directory, id + ".json");
   }
   async capture(root: string, id: string) {
+    root = await fs.realpath(root);
     const before: Record<string, string> = {},
       skipped: string[] = [];
     let bytes = 0,
@@ -238,6 +241,7 @@ export class Checkpoints {
     return snapshot;
   }
   async finish(root: string, id: string) {
+    root = await fs.realpath(root);
     const snapshot = await this.load(root, id);
     const after: Record<string, string | null> = {};
     for (const [file, original] of Object.entries(snapshot.before)) {
