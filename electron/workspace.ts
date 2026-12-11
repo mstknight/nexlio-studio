@@ -28,15 +28,11 @@ const ignored = new Set([
 export const hash = (text: string | Buffer) =>
   crypto.createHash("sha256").update(text).digest("hex");
 export async function scoped(root: string, file = root) {
-  const base = await fs.realpath(root);
-  const target = path.resolve(root, file);
-  const relative = path.relative(base, target);
-  if (
-    relative.startsWith(".." + path.sep) ||
-    relative === ".." ||
-    path.isAbsolute(relative)
-  )
-    throw new Error("文件超出当前工作区");
+  const requestedBase = path.resolve(root);
+  const base = await fs.realpath(requestedBase);
+  const target = path.resolve(requestedBase, file);
+  // Canonicalize both paths before checking containment. Windows temporary
+  // folders can use 8.3 names or junction aliases; both spellings are valid.
   let actual: string;
   try {
     actual = await fs.realpath(target);
@@ -62,7 +58,7 @@ export async function scoped(root: string, file = root) {
     realRelative === ".." ||
     path.isAbsolute(realRelative)
   )
-    throw new Error("符号链接指向工作区外部");
+    throw new Error("文件路径或符号链接指向当前工作区外部");
   return actual;
 }
 export async function listFiles(

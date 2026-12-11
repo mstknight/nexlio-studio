@@ -43,6 +43,25 @@ test("saving detects concurrent modifications", async () => {
   );
   assert.equal(await fs.readFile(file, "utf8"), "external modification\n");
 });
+test("workspace directory aliases are allowed while escaping aliases remain blocked", async () => {
+  const alias = path.join(parent, "project-alias");
+  await fs.symlink(
+    root,
+    alias,
+    process.platform === "win32" ? "junction" : "dir",
+  );
+  await fs.writeFile(path.join(root, "alias.txt"), "alias contents");
+  assert.equal(
+    (await readText(alias, path.join(alias, "alias.txt"))).text,
+    "alias contents",
+  );
+  assert.equal(
+    (await readText(alias, path.join(root, "alias.txt"))).text,
+    "alias contents",
+  );
+  await assert.rejects(scoped(alias, "../outside.txt"), /工作区/);
+  await assert.rejects(scoped(alias, "linked/secret.txt"), /符号链接/);
+});
 test("checkpoints restore modified, removed and new files without touching unrelated files", async () => {
   await fs.writeFile(path.join(root, "modify.txt"), "before");
   await fs.mkdir(path.join(root, "sub"));
