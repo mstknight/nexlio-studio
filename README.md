@@ -4,6 +4,8 @@
 
 **下载 → 使用自己的 Google 账号登录 → 选择项目，即可开始。**
 
+![首次运行登录引导](docs/images/first-run.png)
+
 Nexlio Studio 是独立开发的本地 Agent 编程工作台，通过官方 Gemini CLI 执行任务。支持中文/English、深色/浅色界面。
 
 ## 三步开始
